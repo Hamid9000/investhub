@@ -156,22 +156,24 @@ function renderLevels(){
   const root=$("levels"),head=$("levels-head");
   root.replaceChildren();head.replaceChildren();
   const group=node("tr","","group");
-  for(const [name,span,style] of [["Initial Investment",9,""],["Round 2 — +25%",8,"r2"],["Round 3 — +50%",8,"r3"]]){
+  for(const [name,span,style] of [["CMP",1,""],["Round 2 — +25%",8,"r2"],["Round 3 — +50%",8,"r3"]]){
     const th=node("th",name,style);th.colSpan=span;group.append(th);
   }
   head.append(group);
   const headings=node("tr");
-  const names=["Sr. No.","Stock Name","Symbol","Exchange","Buy Date","Initial Buy","CMP","Base Return %","Initial Amount"];
+  const names=["CMP"];
   const roundNames=["Target Price","Alert Price","Alert Date","Buy Price","Buy Date","Qty","Amount","Action"];
-  [...names,...roundNames,...roundNames].forEach((name,i)=>headings.append(node("th",name,i===9?"r2-start":i===17?"r3-start":"")));
+  [...names,...roundNames,...roundNames].forEach((name,i)=>headings.append(node("th",name,i===1?"r2-start":i===9?"r3-start":"")));
   head.append(headings);
   const q=$("level-search").value.trim().toLowerCase();
   const list=positions.filter(r=>statusOf(r)==="active"&&(!q||[r.company,r.symbol,r.exchange].some(v=>String(v).toLowerCase().includes(q))));
-  if(!list.length){const tr=node("tr"),td=node("td","No active stocks. Record an initial buy in Portfolio first.","empty table-empty");td.colSpan=25;tr.append(td);root.append(tr);}
+  if(!list.length){const tr=node("tr"),td=node("td","No active stocks. Record an initial buy in Portfolio first.","empty table-empty");td.colSpan=17;tr.append(td);root.append(tr);}
   list.forEach((r,i)=>{
     const tr=node("tr");
-    [i+1,r.company||r.symbol,r.symbol,r.exchange,date(r.buy_at),money(r.buy_price),money(r.current_price),pct(baseReturn(r)),money(Number(r.qty)*Number(r.buy_price))].forEach((v,j)=>{
-      const td=node("td",String(v),j===7?signed(baseReturn(r)):"");if(j===6&&r.quote_at){td.title=dateTime(r.quote_at)+" ("+r.quote_source+")";td.classList.add("quote-meta");}tr.append(td);
+    [money(r.current_price)].forEach(v=>{
+      const td=node("td",String(v),"num");
+      if(r.quote_at){td.title=dateTime(r.quote_at)+" ("+r.quote_source+")";td.classList.add("quote-meta");}
+      tr.append(td);
     });
     for(const n of [2,3]){
       const prefix="round"+n+"_",level=n===2?25:50,hit=reached(r,n),done=boughtRound(r,n);
