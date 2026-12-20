@@ -156,23 +156,23 @@ function renderLevels(){
   const root=$("levels"),head=$("levels-head");
   root.replaceChildren();head.replaceChildren();
   const group=node("tr","","group");
-  for(const [name,span,style] of [["CMP",1,""],["Round 2 — +25%",8,"r2"],["Round 3 — +50%",8,"r3"]]){
+  for(const [name,span,style] of [["Stock",3,""],["Round 2 — +25%",8,"r2"],["Round 3 — +50%",8,"r3"]]){
     const th=node("th",name,style);th.colSpan=span;group.append(th);
   }
   head.append(group);
   const headings=node("tr");
-  const names=["CMP"];
+  const names=["Sr. No.","Stock Name","CMP"];
   const roundNames=["Target Price","Alert Price","Alert Date","Buy Price","Buy Date","Qty","Amount","Action"];
-  [...names,...roundNames,...roundNames].forEach((name,i)=>headings.append(node("th",name,i===1?"r2-start":i===9?"r3-start":"")));
+  [...names,...roundNames,...roundNames].forEach((name,i)=>headings.append(node("th",name,i===3?"r2-start":i===11?"r3-start":"")));
   head.append(headings);
   const q=$("level-search").value.trim().toLowerCase();
   const list=positions.filter(r=>statusOf(r)==="active"&&(!q||[r.company,r.symbol,r.exchange].some(v=>String(v).toLowerCase().includes(q))));
-  if(!list.length){const tr=node("tr"),td=node("td","No active stocks. Record an initial buy in Portfolio first.","empty table-empty");td.colSpan=17;tr.append(td);root.append(tr);}
+  if(!list.length){const tr=node("tr"),td=node("td","No active stocks. Record an initial buy in Portfolio first.","empty table-empty");td.colSpan=19;tr.append(td);root.append(tr);}
   list.forEach((r,i)=>{
     const tr=node("tr");
-    [money(r.current_price)].forEach(v=>{
-      const td=node("td",String(v),"num");
-      if(r.quote_at){td.title=dateTime(r.quote_at)+" ("+r.quote_source+")";td.classList.add("quote-meta");}
+    [i+1,r.company||r.symbol,money(r.current_price)].forEach((v,j)=>{
+      const td=node("td",String(v),j===0?"num":j===2?"num":"");
+      if(j===2&&r.quote_at){td.title=dateTime(r.quote_at)+" ("+r.quote_source+")";td.classList.add("quote-meta");}
       tr.append(td);
     });
     for(const n of [2,3]){
