@@ -37,7 +37,7 @@
     h2{font-size:22px;letter-spacing:-.55px;margin:0}
     .count{font-size:13px;color:var(--muted)}
     .strategies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
-    .strategy{border:1px solid var(--border);background:white;border-radius:16px;padding:19px;min-height:152px;display:flex;flex-direction:column;align-items:flex-start;gap:11px;text-align:left;color:inherit;box-shadow:0 1px 2px #15223805;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
+    .strategy{position:relative;border:1px solid var(--border);background:white;border-radius:16px;padding:19px;min-height:152px;display:flex;flex-direction:column;align-items:flex-start;gap:11px;text-align:left;color:inherit;box-shadow:0 1px 2px #15223805;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
     .strategy:hover{transform:translateY(-3px);border-color:#92aee6;box-shadow:0 5px 18px #15223812}
     .glyph{width:38px;height:38px;background:var(--tone-bg);color:var(--tone);border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:18px}
     .strategy-name{font-weight:720;font-size:15px;line-height:1.4}
@@ -55,7 +55,7 @@
     .account-panel{right:34px;width:280px;padding:15px}
     .nav-panel a,.nav-panel .disabled{display:block;padding:11px 12px;border-radius:8px;font-size:14px}.nav-panel a:hover{background:#edf3fe}.disabled{color:#9ca9b9}
     .panel-title{font-size:14px;font-weight:750;margin-bottom:5px}.panel-copy{color:var(--muted);font-size:13px;line-height:1.5}
-    dialog{width:min(420px,calc(100% - 30px));border:1px solid var(--border);border-radius:17px;padding:25px;box-shadow:0 15px 60px #15223840}
+    #rename-dialog{max-height:85vh;overflow:auto}dialog{width:min(420px,calc(100% - 30px));border:1px solid var(--border);border-radius:17px;padding:25px;box-shadow:0 15px 60px #15223840}
     dialog::backdrop{background:#1522387a}
     dialog p{font-size:14px;color:var(--muted);line-height:1.6;margin:9px 0 22px}
     .close{border:0;background:var(--blue);color:white;border-radius:8px;padding:9px 16px;cursor:pointer;display:block;margin-left:auto}
@@ -63,7 +63,7 @@
     @media(max-width:1000px){.strategies{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:660px){.topbar-inner{padding:13px 16px;gap:11px}.shell{padding:25px 16px}.brand{font-size:19px}.nav-panel{left:16px}.account-panel{right:16px}.heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:20px}h1{font-size:28px}.summary{gap:10px;margin-bottom:29px}.summary-card{padding:16px}.value{font-size:25px}.strategies{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.strategy,.empty{padding:14px;min-height:150px}.strategy-name{font-size:14px}.section-heading h2{font-size:20px}.footer{margin-top:27px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-      [hidden]{display:none!important}
+      .name-input{display:block;width:100%;padding:9px;border:1px solid var(--border);border-radius:7px;font:inherit;margin:4px 0 10px}.manage-btn{border:1px solid var(--border);background:white;border-radius:8px;padding:8px 12px;color:var(--blue);font-size:13px;font-weight:650;cursor:pointer}[hidden]{display:none!important}
     #profile-email{overflow-wrap:anywhere}
   </style>
 </head>
@@ -110,7 +110,7 @@
       </div>
     </section>
     <section id="strategies" aria-labelledby="strategies-heading">
-      <div class="section-heading"><h2 id="strategies-heading">Strategies</h2><span class="count">5 of 10 configured</span></div>
+      <div class="section-heading"><h2 id="strategies-heading">Strategies</h2><button class="manage-btn" id="manage-strategies" type="button">Rename Strategies</button></div>
       <div class="strategies">
         <button class="strategy configured" data-strategy="Chart of the Week" style="--tone:#7455bc;--tone-bg:#f0eaff" type="button"><span class="glyph" aria-hidden="true">▧</span><span class="strategy-name">Chart of the Week</span><span class="desc">Weekly stock tracking</span></button>
         <button class="strategy configured" data-strategy="Buybacks" style="--tone:#a96115;--tone-bg:#fff0db" type="button"><span class="glyph" aria-hidden="true">↺</span><span class="strategy-name">Buybacks</span><span class="desc">Share buyback opportunities</span></button>
@@ -134,6 +134,7 @@
     <p id="feature-message">This strategy page will be connected in the next phase.</p>
     <form method="dialog"><button class="close" type="submit">Close</button></form>
   </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title"><h2 id="rename-title">Rename Strategies</h2><p>Names are saved for your account only. Portfolio entries remain unchanged.</p><form id="rename-form"><div id="rename-fields"></div><div id="rename-status" role="status" class="panel-copy"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:15px"><button class="manage-btn" id="cancel-rename" type="button">Cancel</button><button class="close" type="submit" id="save-names" style="margin-left:0">Save</button></div></form></dialog>
   </div>
   <script>
     const menuButton = document.querySelector('#menu-button');
@@ -171,9 +172,9 @@
       document.querySelector('#feature-message').textContent = message;
       dialog.showModal();
     }
-    document.querySelectorAll('.configured').forEach(button => button.addEventListener('click', () => showFeature(button.dataset.strategy, 'This strategy page and its data will be connected in a later phase.')));
+
     document.querySelector('#alerts-button').addEventListener('click', () => showFeature('Notifications', 'Telegram notifications are not connected yet.'));
   </script>
-  <script type="module" src="./dashboard-auth.js"></script>
+  <script type="module" src="./dashboard-auth.js?v=2"></script>
 </body>
 </html>
