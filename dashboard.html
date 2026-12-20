@@ -63,9 +63,13 @@
     @media(max-width:1000px){.strategies{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:660px){.topbar-inner{padding:13px 16px;gap:11px}.shell{padding:25px 16px}.brand{font-size:19px}.nav-panel{left:16px}.account-panel{right:16px}.heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:20px}h1{font-size:28px}.summary{gap:10px;margin-bottom:29px}.summary-card{padding:16px}.value{font-size:25px}.strategies{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.strategy,.empty{padding:14px;min-height:150px}.strategy-name{font-size:14px}.section-heading h2{font-size:20px}.footer{margin-top:27px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+      [hidden]{display:none!important}
+    #profile-email{overflow-wrap:anywhere}
   </style>
 </head>
 <body>
+  <p id="gate-status" style="padding:30px;text-align:center;color:#52647f" role="status">Checking your session… <a href="./index.html">Return to Login</a></p>
+  <div id="authenticated-app" hidden>
   <header class="topbar">
     <div class="topbar-inner">
       <button class="icon-button" type="button" id="menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"><span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -80,10 +84,10 @@
         <span class="disabled" aria-disabled="true">Watchlist · Later</span>
       </nav>
       <section class="panel account-panel" id="account" hidden>
-        <div class="panel-title">Sheikh Hamid</div>
-        <div class="panel-copy">Founder &amp; Developer</div>
+        <div class="panel-title" id="profile-name">Member</div>
+        <div class="panel-copy" id="profile-email"></div>
         <hr style="border:0;border-top:1px solid #dce3ee;margin:12px 0">
-        <div class="panel-copy">Demo preview only. Authentication is not connected.</div><a href="./index.html" style="display:block;margin-top:14px;color:#285abb;font-weight:650;font-size:14px">Back to Login</a>
+        <div class="panel-copy" id="profile-message">Signed in</div><button id="signout-button" type="button" style="display:block;margin-top:14px;color:white;background:#285abb;border:0;border-radius:8px;padding:9px 16px;font-weight:650;cursor:pointer">Logout</button>
       </section>
     </div>
   </header>
@@ -91,7 +95,7 @@
     <div class="crumb">Home <span aria-hidden="true">/</span> Dashboard</div>
     <div class="heading">
       <h1>Dashboard</h1>
-      <span class="status"><span class="dot"></span> Demo · No live data</span>
+      <span class="status"><span class="dot"></span> No live data</span>
     </div>
     <section class="summary" aria-label="Portfolio summary">
       <div class="summary-card">
@@ -122,7 +126,7 @@
     </section>
     <footer class="footer">
       <div class="footer-brand"><span class="small-mark" aria-hidden="true">SH</span><div><strong>SH FinTech</strong>Founded &amp; Developed by Sheikh Hamid</div></div>
-      <a href="./index.html" style="font-weight:650;color:#285abb">Back to Login</a>
+      <span>InvestHub · Paper trading platform</span>
     </footer>
   </main>
   <dialog id="feature-dialog" aria-labelledby="feature-title">
@@ -130,6 +134,7 @@
     <p id="feature-message">This strategy page will be connected in the next phase.</p>
     <form method="dialog"><button class="close" type="submit">Close</button></form>
   </dialog>
+  </div>
   <script>
     const menuButton = document.querySelector('#menu-button');
     const accountButton = document.querySelector('#account-button');
@@ -169,5 +174,6 @@
     document.querySelectorAll('.configured').forEach(button => button.addEventListener('click', () => showFeature(button.dataset.strategy, 'This strategy page and its data will be connected in a later phase.')));
     document.querySelector('#alerts-button').addEventListener('click', () => showFeature('Notifications', 'Telegram notifications are not connected yet.'));
   </script>
+  <script type="module" src="./dashboard-auth.js"></script>
 </body>
 </html>
