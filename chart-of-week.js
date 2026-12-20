@@ -223,6 +223,7 @@ $("price-form").onsubmit=e=>{e.preventDefault();run(async()=>{
   const {data,error}=await update.select("id");
   if(error)throw error;if(data.length!==1)throw Error("Position changed. Refresh and retry.");
   $("price-dialog").close();await load();notice(r.buy_at?"Quote saved.":"Paper buy recorded. See Notifications for transaction details.");
+  if(!r.buy_at) flushTelegram();
 });};
 
 function openSell(r){
@@ -236,6 +237,7 @@ $("sell-form").onsubmit=e=>{e.preventDefault();run(async()=>{
   const {data,error}=await client.from("investhub_weekly_positions").update({sell_at:new Date().toISOString(),sell_price:r.current_price}).eq("id",r.id).eq("user_id",user.id).is("sell_at",null).eq("current_price",r.current_price).eq("quote_at",r.quote_at).select("id");
   if(error)throw error;if(data.length!==1)throw Error("Price or position changed; refresh and review again.");
   $("sell-dialog").close();await load();notice("Paper sell recorded. Sell price, date and final P&L saved.");
+  flushTelegram();
 });};
 
 function showEvents(){
@@ -252,6 +254,7 @@ function showEvents(){
     $("events").append(box);
   });
   $("notify-dialog").showModal();
+  refreshTelegram();
 }
 $("notifications").onclick=showEvents;
 
@@ -346,7 +349,80 @@ async function start(){
     $("logout").onclick=()=>run(async()=>{const {error}=await client.auth.signOut();if(error)throw error;location.replace(LOGIN_URL);});
     await load();
     $("gate").hidden=true;$("app").hidden=false;
+    flushTelegram();
     client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")location.replace(LOGIN_URL);});
   }catch(error){$("gate").textContent="Portfolio could not load: "+error.message+" — Refresh or return to dashboard.";const link=node("a"," Dashboard");link.href="./dashboard.html";$("gate").append(link);}
 }
+
+let telegramBusy=false;
+const tgStatus=(message,type="ok")=>{
+  if(!$("telegram-status"))return;
+  $("telegram-status").textContent=message;
+  $("telegram-status").className="notice "+type;
+};
+async function telegramCall(action){
+  const {data,error}=await client.functions.invoke("investhub-telegram",{body:{action}});
+  if(error){
+    let details;
+    try{details=await error.context?.json();}catch(_){}
+    throw Error(details?.error || "Telegram could not connect. Try again.");
+  }
+  if(data?.error)throw Error(data.error);
+  return data;
+}
+async function refreshTelegram(){
+  if(!$("telegram-status"))return;
+  try{
+    const s=await telegramCall("status");
+    $("telegram-activate").hidden=!s.admin||!s.configured;
+    $("telegram-connect").hidden=!s.configured||s.connected;
+    $("telegram-disconnect").hidden=!s.connected;
+    $("telegram-retry").hidden=!s.connected;
+    if(s.connected){
+      $("telegram-open").hidden=true;
+      $("telegram-open").removeAttribute("href");
+      tgStatus("Telegram connected to your private chat. New Buy/Sell alerts are enabled.");
+    }else if(!s.configured){
+      tgStatus("Telegram bot credentials are not configured in Supabase yet.","");
+    }else{
+      tgStatus("Not connected. Choose Connect Telegram, open your pairing link, then press Start in Telegram and refresh.","");
+    }
+  }catch(error){tgStatus(error.message,"err");}
+}
+async function withTelegram(action){
+  if(telegramBusy)return;
+  telegramBusy=true;
+  try{await action();}catch(error){tgStatus(error.message,"err");}finally{telegramBusy=false;}
+}
+async function flushTelegram(){
+  try{
+    const s=await telegramCall("status");
+    if(!s.configured||!s.connected)return;
+    const d=await telegramCall("flush");
+    if(d.sent>0)tgStatus(d.sent+" Telegram alert(s) delivered.");
+    if(d.failed>0)tgStatus("Some alerts remain queued. Retry in Notifications after two minutes.","");
+  }catch(_){/* Portfolio is saved independently of notification delivery. */}
+}
+if($("telegram-refresh")) {
+$("telegram-refresh").onclick=()=>withTelegram(refreshTelegram);
+$("telegram-activate").onclick=()=>withTelegram(async()=>{
+  const result=await telegramCall("setup");
+  tgStatus(result.active?"Bot activated. Now choose Connect Telegram.":"Webhook activation needs another attempt.",result.active?"ok":"err");
+});
+$("telegram-connect").onclick=()=>withTelegram(async()=>{
+  const result=await telegramCall("link");
+  const url=new URL(result.url);
+  if(url.origin!=="https://t.me"||url.pathname!=="/InvestHubHamid_bot")throw Error("Unexpected Telegram link.");
+  $("telegram-open").href=url.href;$("telegram-open").hidden=false;
+  tgStatus("Pairing link ready for five minutes. Open Telegram & press Start. Then refresh connection.","");
+});
+$("telegram-disconnect").onclick=()=>withTelegram(async()=>{
+  if(!confirm("Disconnect Telegram and stop new alerts for your account?"))return;
+  await telegramCall("disconnect");$("telegram-open").hidden=true;$("telegram-open").removeAttribute("href");await refreshTelegram();
+});
+$("telegram-retry").onclick=()=>withTelegram(async()=>{
+  const d=await telegramCall("flush");tgStatus(d.failed?"Some alerts could not be delivered. Retry after two minutes.":d.sent?d.sent+" alert(s) delivered.":"No alerts currently ready for delivery.",d.failed?"":"ok");
+});
+}
+
 start();
