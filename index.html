@@ -76,6 +76,10 @@
       .qr-placeholder{width:89px;height:89px;gap:2px}
       h1{font-size:28px}
     }
+  [hidden]{display:none!important}
+    button:disabled{opacity:.62;cursor:not-allowed}
+    .auth-status{margin:0;min-height:1em;color:#385578;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+    .auth-status.error{color:#9b2536}
   </style>
 </head>
 <body>
@@ -99,50 +103,34 @@
       </section>
 
       <section class="panel login-panel" aria-labelledby="login-heading">
-        <h2 id="login-heading">Login to InvestHub</h2>
-        <button type="button" class="google-button" data-feature="Google Login"><span class="google-icon" aria-hidden="true">G</span>Google Login</button>
-        <div class="separator">OR</div>
-        <div class="fields">
-          <input class="field" type="email" aria-label="Email Address" placeholder="Email Address" autocomplete="off" disabled>
-          <input class="field" type="password" aria-label="Password" placeholder="Password" autocomplete="off" disabled>
-        </div>
-        <label class="remember"><input type="checkbox"> Keep me logged in</label>
-        <button type="button" class="primary" data-feature="Login">Login</button>
-        <div class="forgot"><button type="button" class="link-button" data-feature="Forgot Password">Forgot Password?</button></div>
-        <button type="button" class="secondary" data-feature="Create Account">Create Account</button>
-        <a class="demo-link" href="./dashboard.html">Continue to Demo Dashboard</a>
+        <form id="auth-form" class="login-panel" method="post" action="" autocomplete="on">
+          <h2 id="login-heading">Login to InvestHub</h2>
+          <button type="button" id="google-auth" class="google-button" disabled><span class="google-icon" aria-hidden="true">G</span>Google Login</button>
+          <div class="separator">OR</div>
+          <div class="fields">
+            <input class="field" id="email" type="email" aria-label="Email Address" placeholder="Email Address" autocomplete="email" required disabled>
+            <input class="field" id="password" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" required disabled>
+          </div>
+          <label class="remember"><input id="remember" type="checkbox"> Keep me logged in</label>
+          <button id="submit-auth" type="submit" class="primary" disabled>Login</button>
+          <div class="forgot"><button type="button" id="forgot-password" class="link-button" disabled>Forgot Password?</button></div>
+          <button type="button" id="switch-signup" class="secondary" disabled>Create Account</button>
+          <p class="auth-status" id="auth-status" role="status" aria-live="polite">Connecting authentication…</p>
+        </form>
       </section>
     </div>
-    <p class="status" role="status"><span class="status-dot" aria-hidden="true"></span> Demo access is available — Secure authentication is not connected yet</p>
+    <p class="status" role="status"><span class="status-dot" aria-hidden="true"></span> QR device login is pending</p>
     <footer class="bottom-brand"><span class="bottom-mark" aria-hidden="true">SH</span>SH FinTech</footer>
   </main>
-  <dialog id="notice" aria-labelledby="notice-title">
-    <h2 id="notice-title">Login</h2>
-    <p>This feature will be connected when authentication is integrated. Please do not enter real credentials during the design preview.</p>
-    <form method="dialog"><button type="submit" class="primary">Close</button></form>
-  </dialog>
   <script>
-    // An explicitly non-scannable visual placeholder; no device token is ever generated here.
-    const pattern = [
-      "111010111", "101111101", "111001111",
-      "000101000", "011010011", "101111010",
-      "111010101", "101100011", "111011101"
-    ];
+    const pattern = ["111010111","101111101","111001111","000101000","011010011","101111010","111010101","101100011","111011101"];
     const qr = document.getElementById("qr-placeholder");
-    for (const row of pattern) {
-      for (const cell of row) {
-        const square = document.createElement("span");
-        if (cell === "0") square.className = "light";
-        qr.appendChild(square);
-      }
-    }
-    const notice = document.getElementById("notice");
-    document.querySelectorAll("[data-feature]").forEach(button => {
-      button.addEventListener("click", () => {
-        document.getElementById("notice-title").textContent = button.dataset.feature;
-        notice.showModal();
-      });
-    });
+    for (const row of pattern) { for (const cell of row) {
+      const square = document.createElement("span");
+      if (cell === "0") square.className = "light";
+      qr.appendChild(square);
+    }}
   </script>
+  <script type="module" src="./login.js"></script>
 </body>
 </html>
