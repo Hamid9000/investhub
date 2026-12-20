@@ -2,172 +2,144 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#152238">
-  <title>InvestHub | Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142238">
+  <title>InvestHub — Login</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18253b;background:#f4f6fa;--navy:#152238;--muted:#63738a;--border:#dce3ee;--mint:#79d1ba;--blue:#285abb}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh}
-    button{font:inherit}
-    a{color:inherit;text-decoration:none}
-    .topbar{position:sticky;top:0;z-index:10;background:var(--navy);color:white;box-shadow:0 1px 8px #1522381c}
-    .topbar-inner{max-width:1440px;margin:auto;padding:15px 34px;display:flex;align-items:center;gap:15px}
-    .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:760;letter-spacing:-.7px}
-    .mark{width:31px;height:31px;border-radius:9px;background:#79d1ba;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;align-items:end;padding:7px;transform:rotate(-6deg)}
-    .mark i{display:block;background:var(--navy);border-radius:2px;height:45%}
-    .mark i:nth-child(2){height:70%}.mark i:nth-child(3){height:100%}
-    .spacer{flex:1}
-    .icon-button{border:1px solid #ffffff29;background:transparent;color:white;display:grid;place-items:center;width:39px;height:39px;border-radius:10px;cursor:pointer;font-size:20px}
-    .icon-button:hover,.icon-button:focus-visible{background:#ffffff1b}
-    .hamburger{width:16px;display:grid;gap:4px}.hamburger i{height:2px;background:white;border-radius:2px}
-    .avatar{font-weight:700;background:#31415e;font-size:13px}
-    .shell{max-width:1440px;padding:38px 34px 28px;margin:auto}
-    .crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:15px}
-    h1{margin:0;font-size:32px;letter-spacing:-1.2px;font-weight:760}
-    .heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:27px}
-    .status{display:inline-flex;align-items:center;gap:7px;color:#52647f;border:1px solid var(--border);border-radius:100px;padding:7px 10px;font-size:12px;white-space:nowrap;background:white}
-    .dot{width:7px;height:7px;border-radius:50%;background:#93a2b5}
-    .summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:39px}
-    .summary-card{background:white;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 2px 3px #15223803}
-    .summary-label{font-size:13px;font-weight:650;color:var(--muted)}
-    .value{font-size:31px;font-weight:760;margin:10px 0 1px;letter-spacing:-1px}
-    .note{font-size:12px;color:var(--muted);margin-top:7px}
-    .section-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:17px}
-    h2{font-size:22px;letter-spacing:-.55px;margin:0}
-    .count{font-size:13px;color:var(--muted)}
-    .strategies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
-    .strategy{border:1px solid var(--border);background:white;border-radius:16px;padding:19px;min-height:152px;display:flex;flex-direction:column;align-items:flex-start;gap:11px;text-align:left;color:inherit;box-shadow:0 1px 2px #15223805;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
-    .strategy:hover{transform:translateY(-3px);border-color:#92aee6;box-shadow:0 5px 18px #15223812}
-    .glyph{width:38px;height:38px;background:var(--tone-bg);color:var(--tone);border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:18px}
-    .strategy-name{font-weight:720;font-size:15px;line-height:1.4}
-    .desc{color:var(--muted);font-size:12px;line-height:1.5;margin-top:auto}
-    .empty{border:1px dashed #bac7d8;background:transparent;align-items:center;justify-content:center;gap:8px;box-shadow:none;color:#63738a;cursor:default;min-height:152px}
-    .empty .glyph{background:#e7edf5;color:#8293aa;font-size:23px}.empty .desc{margin-top:0}
-    .empty:hover{transform:none;border-color:#bac7d8;box-shadow:none}
-    .footer{margin:40px 0 0;padding:22px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
-    .footer strong{display:block;color:#233c60;font-size:14px}
-    .footer-brand{display:flex;align-items:center;gap:10px}
-    .small-mark{width:27px;height:27px;border:2px solid #285abb;border-radius:7px;display:grid;place-items:center;color:#285abb;font-size:12px;font-weight:800}
-    .panel{position:absolute;top:65px;background:white;border:1px solid var(--border);box-shadow:0 12px 35px #15223826;border-radius:13px;color:#18253b;max-width:calc(100vw - 28px);z-index:20;min-width:225px;overflow:hidden}
-    .panel[hidden]{display:none}
-    .nav-panel{left:34px;padding:8px}
-    .account-panel{right:34px;width:280px;padding:15px}
-    .nav-panel a,.nav-panel .disabled{display:block;padding:11px 12px;border-radius:8px;font-size:14px}.nav-panel a:hover{background:#edf3fe}.disabled{color:#9ca9b9}
-    .panel-title{font-size:14px;font-weight:750;margin-bottom:5px}.panel-copy{color:var(--muted);font-size:13px;line-height:1.5}
-    dialog{width:min(420px,calc(100% - 30px));border:1px solid var(--border);border-radius:17px;padding:25px;box-shadow:0 15px 60px #15223840}
-    dialog::backdrop{background:#1522387a}
-    dialog p{font-size:14px;color:var(--muted);line-height:1.6;margin:9px 0 22px}
-    .close{border:0;background:var(--blue);color:white;border-radius:8px;padding:9px 16px;cursor:pointer;display:block;margin-left:auto}
-    :focus-visible{outline:3px solid #4c8eff;outline-offset:3px}
-    @media(max-width:1000px){.strategies{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:660px){.topbar-inner{padding:13px 16px;gap:11px}.shell{padding:25px 16px}.brand{font-size:19px}.nav-panel{left:16px}.account-panel{right:16px}.heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:20px}h1{font-size:28px}.summary{gap:10px;margin-bottom:29px}.summary-card{padding:16px}.value{font-size:25px}.strategies{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.strategy,.empty{padding:14px;min-height:150px}.strategy-name{font-size:14px}.section-heading h2{font-size:20px}.footer{margin-top:27px}}
-    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color:#1b283a; background:#142238;
+      --navy:#142238; --blue:#2859d9; --mint:#76d4b9; --border:#dce2ec;
+    }
+    * {box-sizing:border-box}
+    body {margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 0%,#253b5b 0%,#142238 57%,#111c30 100%)}
+    button,input {font:inherit}
+    button {cursor:pointer}
+    .page {width:min(100%,1050px); padding:44px 25px 30px; display:flex; flex-direction:column; gap:27px}
+    .brand {text-align:center;color:white}
+    .brand-mark {display:flex; align-items:flex-end; justify-content:center; gap:5px; height:43px; margin:0 auto 10px; width:49px}
+    .brand-mark span {display:block;width:8px;border-radius:2px;background:var(--mint);height:17px}
+    .brand-mark span:nth-child(2){height:25px}
+    .brand-mark span:nth-child(3){height:34px}
+    .brand-mark span:nth-child(4){height:42px}
+    h1 {font-size:32px; letter-spacing:-1px; font-weight:750; margin:0}
+    .owner {font-size:14px; color:#d1d9e6; margin:8px 0 0}
+    .login-grid {display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:stretch}
+    .panel {background:white;border:1px solid #e9edf5;border-radius:18px; padding:30px; box-shadow:0 18px 50px #0c17253d}
+    h2 {margin:0 0 24px;font-size:21px;font-weight:700;letter-spacing:-.45px;text-align:center}
+    .qr-panel {display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; min-height:440px}
+    .qr-panel h2 {margin:0 0 9px}
+    .qr-frame {width:174px;height:174px;border:1px solid var(--border);border-radius:15px;padding:16px;background:#fafbfd;display:grid;place-items:center}
+    .qr-placeholder {width:117px;height:117px;position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:3px}
+    .qr-placeholder span{background:#23334b;border-radius:1px}
+    .qr-placeholder span.light{background:transparent}
+    .qr-label{font-size:11px;font-weight:700;color:#536278;letter-spacing:.25px;margin:0}
+    .instructions {font-size:14px;color:#536278;line-height:1.55;max-width:275px;margin:0}
+    .expiry {font-size:12px;color:#52637b;background:#eef2f8;border-radius:30px;padding:6px 10px}
+    .link-button {border:none;background:transparent;color:#2859b5;padding:5px 0;font-size:14px;font-weight:600}
+    .login-panel {display:flex;flex-direction:column;gap:15px}
+    .login-panel h2{margin-bottom:6px}
+    .google-button {display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:1px solid var(--border);background:white;color:#26354a;height:47px;border-radius:9px;font-weight:600}
+    .google-icon{font-weight:850;font-size:20px;color:#4285f4;line-height:1}
+    .separator {display:flex;align-items:center;gap:12px;color:#7b8798;font-size:12px}
+    .separator:before,.separator:after{content:"";height:1px;flex:1;background:#e6eaf1}
+    .fields{display:flex;flex-direction:column;gap:11px}
+    .field{width:100%;height:48px;border:1px solid var(--border);border-radius:9px;padding:0 13px;color:#6b7686;background:#fbfcfe;outline:none}
+    .field:disabled{opacity:1;color:#68768a;cursor:not-allowed;-webkit-text-fill-color:#68768a}
+    .field::placeholder{color:#68768a}
+    .remember{display:flex;align-items:center;gap:8px;color:#43526a;font-size:13px}
+    .remember input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+    .primary{width:100%;border:0;border-radius:9px;background:var(--blue);height:49px;color:white;font-size:16px;font-weight:700}
+    .primary:hover{background:#204ec3}
+    .secondary{width:100%;border:1px solid #2859d9;color:#2859d9;background:white;border-radius:9px;height:45px;font-weight:650}
+    .forgot{text-align:center}
+    .status{margin:0;display:flex;justify-content:center;gap:6px;align-items:center;color:#b9c5d7;font-size:12px;text-align:center}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:#a6b7cf;display:inline-block}
+    .bottom-brand{color:#d4deec;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;font-weight:650;letter-spacing:.1px}
+    .bottom-mark{display:grid;place-items:center;border:1px solid #76d4b9;color:#76d4b9;border-radius:8px;width:29px;height:29px;font-size:12px;font-weight:800}
+    dialog{width:min(400px,calc(100% - 30px));border:1px solid var(--border);border-radius:14px;padding:23px;box-shadow:0 15px 55px #0006}
+    dialog::backdrop{background:#101c30a0}
+    dialog h2{text-align:left;margin:0 0 10px}
+    dialog p{color:#526278;font-size:14px;line-height:1.5;margin:0 0 22px}
+    dialog .primary{height:40px}
+    :focus-visible{outline:3px solid #84afff;outline-offset:3px}
+    @media(max-width:700px){
+      body{place-items:start center}
+      .page{padding:28px 16px 24px;gap:20px}
+      .login-grid{grid-template-columns:1fr;gap:14px}
+      .login-panel{grid-row:1}
+      .panel{padding:23px}
+      .qr-panel{min-height:unset;gap:10px}
+      .qr-frame{width:130px;height:130px;padding:10px}
+      .qr-placeholder{width:89px;height:89px;gap:2px}
+      h1{font-size:28px}
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="icon-button" type="button" id="menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"><span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <a class="brand" href="#dashboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>InvestHub</a>
-      <div class="spacer"></div>
-      <button class="icon-button" id="alerts-button" aria-label="Notifications" type="button">♢</button>
-      <button class="icon-button avatar" id="account-button" aria-label="Profile" aria-expanded="false" aria-controls="account" type="button">SH</button>
-      <nav class="panel nav-panel" id="navigation" aria-label="Navigation" hidden>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#strategies">Strategies</a>
-        <span class="disabled" aria-disabled="true">My Portfolio · Later</span>
-        <span class="disabled" aria-disabled="true">Watchlist · Later</span>
-      </nav>
-      <section class="panel account-panel" id="account" hidden>
-        <div class="panel-title">Sheikh Hamid</div>
-        <div class="panel-copy">Founder &amp; Developer</div>
-        <hr style="border:0;border-top:1px solid #dce3ee;margin:12px 0">
-        <div class="panel-copy">Profile and authentication are not connected yet.</div>
+  <main class="page">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <h1>InvestHub</h1>
+      <p class="owner">Founded &amp; Developed by Sheikh Hamid</p>
+    </header>
+
+    <div class="login-grid">
+      <section class="panel qr-panel" aria-labelledby="qr-heading">
+        <h2 id="qr-heading">Login with QR Code</h2>
+        <div class="qr-frame" role="img" aria-label="Illustrative QR code placeholder, not scannable">
+          <div class="qr-placeholder" id="qr-placeholder" aria-hidden="true"></div>
+        </div>
+        <p class="qr-label">QR preview</p>
+        <p class="instructions">Scan with your phone and approve login.</p>
+        <span class="expiry">2-minute expiry planned</span>
+        <button type="button" class="link-button" data-feature="QR Code Login">Refresh QR Code</button>
+      </section>
+
+      <section class="panel login-panel" aria-labelledby="login-heading">
+        <h2 id="login-heading">Login to InvestHub</h2>
+        <button type="button" class="google-button" data-feature="Google Login"><span class="google-icon" aria-hidden="true">G</span>Google Login</button>
+        <div class="separator">OR</div>
+        <div class="fields">
+          <input class="field" type="email" aria-label="Email Address" placeholder="Email Address" autocomplete="off" disabled>
+          <input class="field" type="password" aria-label="Password" placeholder="Password" autocomplete="off" disabled>
+        </div>
+        <label class="remember"><input type="checkbox"> Keep me logged in</label>
+        <button type="button" class="primary" data-feature="Login">Login</button>
+        <div class="forgot"><button type="button" class="link-button" data-feature="Forgot Password">Forgot Password?</button></div>
+        <button type="button" class="secondary" data-feature="Create Account">Create Account</button>
       </section>
     </div>
-  </header>
-  <main class="shell" id="dashboard">
-    <div class="crumb">Home <span aria-hidden="true">/</span> Dashboard</div>
-    <div class="heading">
-      <h1>Dashboard</h1>
-      <span class="status"><span class="dot"></span> Preview · No live data</span>
-    </div>
-    <section class="summary" aria-label="Portfolio summary">
-      <div class="summary-card">
-        <div class="summary-label">Portfolio Value</div>
-        <div class="value">—</div>
-        <div class="note">Portfolio not connected</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">Total P&amp;L</div>
-        <div class="value">—</div>
-        <div class="note">Performance not connected</div>
-      </div>
-    </section>
-    <section id="strategies" aria-labelledby="strategies-heading">
-      <div class="section-heading"><h2 id="strategies-heading">Strategies</h2><span class="count">4 of 10 configured</span></div>
-      <div class="strategies">
-        <button class="strategy configured" data-strategy="PEAD Strategy" style="--tone:#2459bd;--tone-bg:#e8efff" type="button"><span class="glyph" aria-hidden="true">▥</span><span class="strategy-name">PEAD Strategy</span><span class="desc">Quarterly earnings</span></button>
-        <button class="strategy configured" data-strategy="Big Order Strategy" style="--tone:#087e65;--tone-bg:#e3f7ee" type="button"><span class="glyph" aria-hidden="true">▤</span><span class="strategy-name">Big Order Strategy</span><span class="desc">Company order wins</span></button>
-        <button class="strategy configured" data-strategy="Momentum Strategy" style="--tone:#a96115;--tone-bg:#fff0db" type="button"><span class="glyph" aria-hidden="true">↗</span><span class="strategy-name">Momentum Strategy</span><span class="desc">Price momentum</span></button>
-        <button class="strategy configured" data-strategy="Chart of the Week" style="--tone:#7455bc;--tone-bg:#f0eaff" type="button"><span class="glyph" aria-hidden="true">▧</span><span class="strategy-name">Chart of the Week</span><span class="desc">Weekly stock tracking</span></button>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 5</span><span class="desc">Empty slot</span></div>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 6</span><span class="desc">Empty slot</span></div>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 7</span><span class="desc">Empty slot</span></div>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 8</span><span class="desc">Empty slot</span></div>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 9</span><span class="desc">Empty slot</span></div>
-        <div class="strategy empty"><span class="glyph" aria-hidden="true">+</span><span class="strategy-name">Strategy 10</span><span class="desc">Empty slot</span></div>
-      </div>
-    </section>
-    <footer class="footer">
-      <div class="footer-brand"><span class="small-mark" aria-hidden="true">SH</span><div><strong>SH FinTech</strong>Founded &amp; Developed by Sheikh Hamid</div></div>
-      <span>InvestHub · Paper trading platform</span>
-    </footer>
+    <p class="status" role="status"><span class="status-dot" aria-hidden="true"></span> Design preview — Authentication is not connected yet</p>
+    <footer class="bottom-brand"><span class="bottom-mark" aria-hidden="true">SH</span>SH FinTech</footer>
   </main>
-  <dialog id="feature-dialog" aria-labelledby="feature-title">
-    <h2 id="feature-title">Strategy</h2>
-    <p id="feature-message">This strategy page will be connected in the next phase.</p>
-    <form method="dialog"><button class="close" type="submit">Close</button></form>
+  <dialog id="notice" aria-labelledby="notice-title">
+    <h2 id="notice-title">Login</h2>
+    <p>This feature will be connected when authentication is integrated. Please do not enter real credentials during the design preview.</p>
+    <form method="dialog"><button type="submit" class="primary">Close</button></form>
   </dialog>
   <script>
-    const menuButton = document.querySelector('#menu-button');
-    const accountButton = document.querySelector('#account-button');
-    const navigation = document.querySelector('#navigation');
-    const account = document.querySelector('#account');
-    const dialog = document.querySelector('#feature-dialog');
-    function setPanel(panel, button, open) {
-      panel.hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-    }
-    menuButton.addEventListener('click', () => {
-      const open = navigation.hidden;
-      setPanel(account, accountButton, false);
-      setPanel(navigation, menuButton, open);
-    });
-    accountButton.addEventListener('click', () => {
-      const open = account.hidden;
-      setPanel(navigation, menuButton, false);
-      setPanel(account, accountButton, open);
-    });
-    navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setPanel(navigation, menuButton, false)));
-    document.addEventListener('click', event => {
-      if (!navigation.contains(event.target) && !menuButton.contains(event.target)) setPanel(navigation, menuButton, false);
-      if (!account.contains(event.target) && !accountButton.contains(event.target)) setPanel(account, accountButton, false);
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        setPanel(navigation, menuButton, false);
-        setPanel(account, accountButton, false);
+    // An explicitly non-scannable visual placeholder; no device token is ever generated here.
+    const pattern = [
+      "111010111", "101111101", "111001111",
+      "000101000", "011010011", "101111010",
+      "111010101", "101100011", "111011101"
+    ];
+    const qr = document.getElementById("qr-placeholder");
+    for (const row of pattern) {
+      for (const cell of row) {
+        const square = document.createElement("span");
+        if (cell === "0") square.className = "light";
+        qr.appendChild(square);
       }
-    });
-    function showFeature(title, message) {
-      document.querySelector('#feature-title').textContent = title;
-      document.querySelector('#feature-message').textContent = message;
-      dialog.showModal();
     }
-    document.querySelectorAll('.configured').forEach(button => button.addEventListener('click', () => showFeature(button.dataset.strategy, 'This strategy page and its data will be connected in a later phase.')));
-    document.querySelector('#alerts-button').addEventListener('click', () => showFeature('Notifications', 'Telegram notifications are not connected yet.'));
+    const notice = document.getElementById("notice");
+    document.querySelectorAll("[data-feature]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("notice-title").textContent = button.dataset.feature;
+        notice.showModal();
+      });
+    });
   </script>
 </body>
 </html>
