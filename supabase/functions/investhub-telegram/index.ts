@@ -48,13 +48,16 @@ async function chatFor(userId:string){
 const price=(n:unknown)=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:4});
 const time=(n:unknown)=>new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(String(n)))+" IST";
 function message(kind:string,p:any){
-  const buy=Number(p.buy_price),sell=Number(p.sell_price),qty=Number(p.qty),isBuy=kind==="BUY";
+  if(kind==="ALERT25"||kind==="ALERT50"){
+    return ["🔔 "+p.level+"% PRICE LEVEL REACHED — "+p.strategy,"","Company: "+(p.company||p.symbol),"Symbol: "+p.exchange+":"+p.symbol,"Initial Buy Price: "+price(p.base_price),"Target Price: "+price(p.target_price),"Alert Price: "+price(p.alert_price),"Alert Date & Time: "+time(p.at),"Quote source: "+(p.quote_source||"recorded"),"Round "+p.round+" · Record additional purchase manually","InvestHub · No broker order placed"].join("\n");
+  }
+  const buy=Number(p.buy_price),sell=Number(p.sell_price),qty=Number(p.qty),isBuy=kind==="BUY"||kind==="BUY25"||kind==="BUY50";
   const lines=[
-    (isBuy?"🟢 BUY":"🔴 SELL")+" — "+p.strategy,
+    (isBuy?(p.round?"🟢 ROUND "+p.round+" BUY":"🟢 BUY"):"🔴 SELL")+" — "+p.strategy,
     "",
     "Company: "+(p.company||p.symbol),
     "Symbol: "+p.exchange+":"+p.symbol,
-    "Buy Price: "+price(buy),
+    (isBuy?"Buy Price: ":"Average Buy Price: ")+price(buy),
     ...(isBuy?[]:["Sell Price: "+price(sell)]),
     "Quantity: "+qty+" shares",
     (isBuy?"Investment: ":"Sell Amount: ")+price(qty*(isBuy?buy:sell)),
@@ -90,7 +93,7 @@ async function webhook(req:Request){
   const match=text.match(/^\/start(?:@\w+)?\s+([a-f0-9-]{36})$/i);
   if(match){
     const valid=await db("rpc/investhub_telegram_use_link","POST",{p_hash:await hash(match[1]),p_chat:chat});
-    await tg("sendMessage",{chat_id:chat,text:valid?"✅ InvestHub Telegram linked. Your new paper BUY/SELL transactions will appear here. Use /stop to disconnect.":"This link is invalid, expired or already used. Open InvestHub → Notifications → Connect Telegram again."});
+    await tg("sendMessage",{chat_id:chat,text:valid?"✅ InvestHub Telegram linked. Your new paper BUY/SELL and 25%/50% price-level alerts will appear here. Use /stop to disconnect.":"This link is invalid, expired or already used. Open InvestHub → Notifications → Connect Telegram again."});
   }else if(/^\/stop(?:@\w+)?$/i.test(text)){
     await db("investhub_telegram_chats?chat_id=eq."+chat,"DELETE");
     await tg("sendMessage",{chat_id:chat,text:"InvestHub Telegram alerts disconnected. Reconnect from the website if needed."});
